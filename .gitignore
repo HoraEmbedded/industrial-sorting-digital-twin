@@ -52,15 +52,16 @@ dist/
 tmp/
 
 # -------------------------------
-# Videos and large binaries
+# LaTeX report build files
 # -------------------------------
-videos/*.mp4
-videos/*.mov
-videos/*.avi
-videos/*.mkv
-videos/*.webm
-# Keep placeholder and docs
-!videos/README.md
+/report/rapport.aux
+/report/rapport.lof
+/report/rapport.lot
+/report/rapport.out
+/report/rapport.synctex.gz
+/report/rapport.toc
+/report/rapport.fdb_latexmk
+/report/rapport.fls
 
 # -------------------------------
 # Python

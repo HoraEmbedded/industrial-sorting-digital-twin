@@ -53,12 +53,12 @@
     \caption{#4}\label{fig:#3}
   \end{figure}}
 
-% Full-page drawing taken from a PDF in images/
+% Full-page drawing taken from a PDF in ../electrical/
 \newcommand{\includedrawing}[1]{%
-  \IfFileExists{images/#1}{%
-    \includepdf[pages=-,fitpaper=true,pagecommand={\thispagestyle{empty}}]{images/#1}}{%
+  \IfFileExists{../electrical/#1}{%
+    \includepdf[pages=-,fitpaper=true,pagecommand={\thispagestyle{empty}}]{../electrical/#1}}{%
     \begin{center}\fbox{\parbox{0.85\linewidth}{\centering
-      \textbf{DRAWING TO INSERT}\\\texttt{\detokenize{images/#1}}}}\end{center}}}
+      \textbf{DRAWING TO INSERT}\\\texttt{\detokenize{../electrical/#1}}}}\end{center}}}
 
 % ---------- Headings and page styles ----------
 \titleformat{\chapter}[display]
