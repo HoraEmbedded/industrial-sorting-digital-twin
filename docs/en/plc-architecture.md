@@ -2,6 +2,17 @@
 
 Target controller: Siemens S7-1200, CPU 1214C DC/DC/DC (project name `PLC_Sorting`), simulated with S7-PLCSIM and linked to the Factory I/O scene Sorting by Height (Advanced).
 
+## System overview
+
+```mermaid
+flowchart LR
+  PLC["S7-1200 program"] --> SIM["S7-PLCSIM runtime"]
+  SIM <-->|Sensor and actuator values| FIO["Factory I/O scene"]
+  OP["Operator panel"] --- FIO
+```
+
+The simulation runs on one Windows workstation. Factory I/O models two box heights, the turntable and two exit lanes. The simulated counter display uses a DInt, while the sensor and actuator signals are Boolean. The cabinet drawings describe a theoretical design for physical hardware.
+
 ## Naming conventions
 
 | Element | Convention | Example |

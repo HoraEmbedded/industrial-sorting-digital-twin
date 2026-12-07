@@ -1,13 +1,5 @@
-# TIA Portal project archives
+# TIA Portal project archive
 
-This folder holds archived TIA Portal projects so the work can be restored on another machine.
+Retrieve [PLC_Sorting_2026-10-03_pipelined.zap18](exports/PLC_Sorting_2026-10-03_pipelined.zap18) in TIA Portal V18. This is the retained archive for the pipelined sorting sequence.
 
-## Layout
-
-- `exports/`: project archives (`.zap` files) and other exports
-
-## Rules
-
-- Never commit the raw project folder. Archive it from TIA Portal first (Project, Archive).
-- Name archives with the date and the milestone, for example `PLC_Sorting_2026-10-15_sorting-logic.zap18`.
-- Readable exports of the program (XML, PDF printouts) go to [plc/](../plc/README.md), not here.
+Follow the [co-simulation guide](../docs/en/runbook-co-simulation.md) to connect Factory I/O. The [PLC printout](../plc/printouts/PLC_Sorting_Ladder_and_KPI.pdf) shows the Ladder networks and KPI block for review.
