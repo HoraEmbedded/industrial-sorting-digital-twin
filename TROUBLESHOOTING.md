@@ -2,6 +2,16 @@
 
 This document records every difficulty encountered during the project, even the smallest ones, and how they were solved. The goal is to keep a full history of the problem solving process for the portfolio and for future reference.
 
+## Key commissioning findings
+
+| Symptom | What the investigation found | Fix and full entry |
+| --- | --- | --- |
+| The second box inherited the height of the first | The pipelined path skips idle, so latches that reset only at step 0 could carry state across boxes. | Reset the height and entry latches at step 1. [Pipelined cycle initialization](#pipelined-cycle-initialization) |
+| The turntable froze at step 4 or routed boxes incorrectly | Transitions could pass through a state within a single PLC scan. Moving the reset later could also erase the height while a box was still being dispatched. | Preserve the height during discharge and make the idle transition wait for the entry latch to clear. [Scan order and transition timing](#scan-order-and-transition-timing) |
+| The turntable rotated before the box was centered | The detection point preceded the center of the table, and the centering delay initially reused the emitter timer instance. | Give centering its own timer and evaluate the latch and timer before the transitions. [Turntable centering](#turntable-centering) |
+| The mode and reset signals flickered in co-simulation | The CPU's on-board I/O and the Factory I/O driver wrote to overlapping addresses. | Move the CPU's on-board DI/DQ start addresses to 100 and keep the simulation mapping. [I/O address overlap](#io-address-overlap) |
+| Start produced a Reset pulse instead of setting Run | The edge-detection output was assigned to the wrong temporary variable. | Assign the Start edge to `t_StartPulse`. [Start pulse assignment](#start-pulse-assignment) |
+
 ## Purpose
 
 - Keep a trace of every issue, no matter how small
@@ -31,6 +41,8 @@ Each entry follows this template:
 
 <!-- Add new entries at the top of this section, most recent first -->
 
+<a id="pipelined-cycle-initialization"></a>
+
 ### 2026-10-03 - Memory leakage and initialization failure during continuous loop re-architecture
 
 - Context: Step 3.2 & 3.4 (Pipelined cycle transition mapping) inside `FB_SortingLogic` in TIA Portal V18.
@@ -41,6 +53,8 @@ Each entry follows this template:
 - Solution: Shifted the `R1` (Reset) triggers for both the `height latch` and `Entry seen latch` networks to evaluate `EQ(s_Step, 1)`. This guarantees that memory blocks are forced to FALSE at the exact microsecond a new part emission is executed, isolating each part run.
 - Lesson learned: When eliminating idle steps to establish pipeline operations, relocate the sequence initialization commands to the new entry point of the loop (Step 1) rather than the standard idle state.
 
+
+<a id="scan-order-and-transition-timing"></a>
 
 ### 2026-10-03 - Sequence freezing at step 4 and random sorting during loop execution due to transient step behavior
 
@@ -53,6 +67,8 @@ Each entry follows this template:
 - Solution: Restructured the reset logic for the memory blocks. Configured the `R1` input of `#s_SeenHigh` (Height latch) to clear on `EQ(s_Step, 0) OR EQ(s_Step, 1)` to ensure it wipes clean the moment a new cycle generates a box. Modified the transition network T0 to 1 (Network 13) by adding a Normally Closed contact `NOT s_AtEntrySeen` in series, mathematically forcing the state machine to remain at Step 0 for at least one full scan cycle until the background latches safely clear out.
 - Lesson learned: Never assume a transient step (like Step 0 in a loop) stays active long enough to clear latches in upper networks. Interlock the transition leaving that step with a Normally Closed contact of the latch itself to guarantee the PLC scan cycle has safely processed the memory reset before advancing.
 
+
+<a id="turntable-centering"></a>
 
 ### 2026-10-03 - Turntable premature rotation and box blocking due to hardware-space mismatch and memory conflicts
 
@@ -68,6 +84,8 @@ Each entry follows this template:
 - Lesson learned: Never share instance data blocks or timers across separate networks. Sequential transitions in LAD-coded Grafcets must remain perfectly continuous from T6 to T0; any auxiliary latch or filtering timer must be computed *before* evaluating the state machine transitions to prevent microsecond step-skipping.
 
 
+<a id="start-pulse-assignment"></a>
+
 ### 2026-10-02 - Start button failing to latch Run due to temporary variable inversion
 
 - Context: Commissioning Mission 6 (Advanced sorting scene) inside the `FB_ModeManager` block in TIA Portal V18.
@@ -80,6 +98,8 @@ Each entry follows this template:
 - Solution: Double-clicked the coil in Network 3 of `FB_ModeManager` and changed the variable name to `#t_StartPulse`, then compiled and downloaded the software modification to PLCSIM.
 - Lesson learned: Always double-check temporary pulse variable names (`#t_...Pulse`) in edge detection networks, as a single typo can cause a command button to trigger an completely opposite action.
 
+
+<a id="io-address-overlap"></a>
 
 ### 2026-10-02 - Permanent blinking of variables and impossible reset due to I/O address conflict
 
